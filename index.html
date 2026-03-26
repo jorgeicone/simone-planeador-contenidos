@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planeador de Contenidos | Simoné</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --vo:#1c3a10;--v:#2d5a1b;--vm:#4a7c2f;--vc:#b8d46a;
+  --cr:#f5f0e8;--cr2:#ede5d5;--oro:#c9a84c;--oro2:#e8c96a;
+  --text:#2a2a2a;--muted:#7a7a6a;--border:#d4c9b0;--white:#ffffff;
+  /* section colors */
+  --s-metodo:#1c3a10;--s-gente:#c9a84c;--s-hacemos:#2d5a1b;--s-micelio:#4a7c2f;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--cr);color:var(--text);min-height:100vh;}
+
+/* ── HEADER ── */
+.hdr{background:var(--vo);padding:22px 48px 18px;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;}
+.hdr::before{content:'';position:absolute;top:-40px;right:-30px;width:200px;height:200px;border-radius:50%;background:rgba(184,212,106,0.07);}
+.hdr-logo{font-family:'Playfair Display',serif;font-size:20px;color:white;font-weight:700;position:relative;z-index:1;}
+.hdr-sub{font-size:12px;color:rgba(255,255,255,0.55);position:relative;z-index:1;}
+.hdr-badge{background:var(--vc);color:var(--vo);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;border-radius:16px;position:relative;z-index:1;}
+.save-pill{margin-left:auto;background:rgba(255,255,255,0.1);border-radius:16px;padding:5px 14px;font-size:11px;color:var(--vc);display:flex;align-items:center;gap:6px;position:relative;z-index:1;}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--vc);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* ── TABS ── */
+.tabs{background:var(--white);border-bottom:2px solid var(--border);padding:0 48px;display:flex;gap:0;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.05);overflow-x:auto;}
+.tab{padding:14px 20px;font-size:13px;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;transition:all 0.2s;white-space:nowrap;display:flex;align-items:center;gap:7px;margin-bottom:-2px;}
+.tab:hover{color:var(--vo);}
+.tab.active{color:var(--vo);border-bottom-color:var(--vc);font-weight:600;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* ── SHARED LAYOUT ── */
+.page{max-width:1200px;margin:0 auto;padding:28px 48px 80px;}
+.section-hdr{margin-bottom:20px;}
+.section-hdr h2{font-family:'Playfair Display',serif;font-size:20px;color:var(--vo);}
+.section-hdr p{font-size:13px;color:var(--muted);margin-top:3px;}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 18px;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--vo);color:white;}
+.btn-primary:hover{background:var(--v);}
+.btn-outline{background:transparent;color:var(--vo);border:1.5px solid var(--border);}
+.btn-outline:hover{border-color:var(--vo);}
+.btn-sm{padding:6px 14px;font-size:12px;}
+.btn-icon{width:32px;height:32px;padding:0;justify-content:center;font-size:15px;}
+
+/* ── FORM FIELDS ── */
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:11px;font-weight:600;color:var(--vm);text-transform:uppercase;letter-spacing:0.4px;}
+.field input,.field textarea,.field select{background:var(--cr);border:1.5px solid var(--border);border-radius:9px;padding:10px 12px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);outline:none;transition:all 0.2s;width:100%;}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--vm);background:var(--white);box-shadow:0 0 0 3px rgba(74,124,47,0.1);}
+.field textarea{resize:vertical;min-height:72px;line-height:1.5;}
+.field input::placeholder,.field textarea::placeholder{color:#b5ac9e;}
+
+/* ── SECTION BADGES ── */
+.sec-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:0.3px;}
+.sec-metodo{background:rgba(28,58,16,0.1);color:var(--vo);}
+.sec-gente{background:rgba(201,168,76,0.15);color:#7a5a10;}
+.sec-hacemos{background:rgba(45,90,27,0.1);color:var(--v);}
+.sec-micelio{background:rgba(74,124,47,0.12);color:var(--vm);}
+.sec-todos{background:rgba(237,229,213,0.8);color:var(--muted);}
+
+/* format badges */
+.fmt-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:8px;font-size:10px;font-weight:700;}
+.fmt-reel{background:rgba(28,58,16,0.08);color:var(--vo);}
+.fmt-carrusel{background:rgba(201,168,76,0.12);color:#7a5a10;}
+.fmt-historia{background:rgba(74,124,47,0.1);color:var(--vm);}
+.fmt-post{background:rgba(237,229,213,0.9);color:var(--muted);}
+
+/* status badges */
+.st-idea{background:#f0f0f0;color:#666;}
+.st-produccion{background:rgba(201,168,76,0.15);color:#7a5a10;}
+.st-listo{background:rgba(74,124,47,0.12);color:var(--vm);}
+.st-programado{background:rgba(28,58,16,0.1);color:var(--vo);}
+.st-publicado{background:rgba(30,107,42,0.12);color:#1e6b2a;}
+
+/* ── CALENDAR ── */
+.cal-nav{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.cal-week-label{font-family:'Playfair Display',serif;font-size:16px;color:var(--vo);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+.cal-day{background:var(--white);border-radius:12px;border:1px solid var(--border);min-height:160px;overflow:hidden;}
+.cal-day.strategic{border-color:var(--vc);border-width:2px;}
+.cal-day-hdr{padding:8px 10px;border-bottom:1px solid var(--cr2);display:flex;align-items:center;justify-content:space-between;}
+.cal-day-name{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.cal-day-num{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);font-weight:700;}
+.cal-day.today .cal-day-num{color:var(--vo);background:var(--vc);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.strategic-hint{font-size:9px;font-weight:600;color:var(--vm);padding:2px 6px;background:rgba(184,212,106,0.2);border-radius:6px;white-space:nowrap;}
+.cal-day-body{padding:6px;}
+.cal-card{background:var(--cr);border-radius:8px;padding:6px 8px;margin-bottom:5px;cursor:pointer;border-left:3px solid var(--vc);transition:all 0.15s;}
+.cal-card:hover{background:var(--cr2);transform:translateY(-1px);}
+.cal-card-title{font-size:11px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cal-card-meta{font-size:10px;color:var(--muted);margin-top:2px;}
+.cal-add-btn{width:100%;background:none;border:none;padding:5px;font-size:11px;color:var(--vm);cursor:pointer;border-radius:6px;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:4px;}
+.cal-add-btn:hover{background:rgba(184,212,106,0.15);}
+
+/* ── CREATOR ── */
+.creator-grid{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;}
+.creator-form{background:var(--white);border-radius:16px;border:1px solid var(--border);padding:24px;box-shadow:0 2px 12px rgba(28,58,16,0.08);}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.creator-preview{position:sticky;top:80px;}
+.preview-card{background:var(--white);border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 12px rgba(28,58,16,0.08);}
+.preview-hdr{padding:14px 18px;border-bottom:1px solid var(--cr2);display:flex;align-items:center;gap:10px;}
+.preview-hdr-title{font-size:13px;font-weight:600;color:var(--vo);}
+.preview-body{padding:18px;}
+.preview-section-strip{height:4px;border-radius:2px;margin-bottom:14px;}
+.preview-hook{font-family:'Playfair Display',serif;font-size:15px;color:var(--text);font-weight:600;margin-bottom:10px;line-height:1.4;min-height:44px;}
+.preview-body-text{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;min-height:40px;white-space:pre-wrap;}
+.preview-cta{font-size:12px;font-weight:600;color:var(--vm);border-top:1px solid var(--cr2);padding-top:10px;margin-top:10px;}
+.preview-tags{font-size:11px;color:var(--vm);margin-top:6px;opacity:0.7;}
+.preview-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.char-count{font-size:11px;color:var(--muted);text-align:right;margin-top:3px;}
+
+/* ── PIPELINE ── */
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:start;}
+.pipeline-col{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;}
+.pipeline-col-hdr{padding:12px 14px;border-bottom:1px solid var(--cr2);display:flex;align-items:center;justify-content:space-between;}
+.pipeline-col-title{font-size:12px;font-weight:700;color:var(--vo);text-transform:uppercase;letter-spacing:0.5px;}
+.pipeline-count{width:22px;height:22px;border-radius:50%;background:var(--cr2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);}
+.pipeline-body{padding:10px;min-height:200px;display:flex;flex-direction:column;gap:8px;}
+.pipeline-card{background:var(--cr);border-radius:10px;padding:10px;border-left:3px solid var(--vc);cursor:pointer;transition:all 0.15s;}
+.pipeline-card:hover{background:var(--cr2);}
+.pc-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.pc-meta{font-size:10px;color:var(--muted);margin-bottom:6px;}
+.pc-actions{display:flex;gap:4px;justify-content:flex-end;}
+.pc-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:10px;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.pc-btn:hover{border-color:var(--vo);color:var(--vo);}
+.empty-col{text-align:center;padding:24px 12px;color:var(--border);font-size:12px;}
+
+/* ── BANCO ── */
+.banco-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.banco-section{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 10px rgba(28,58,16,0.06);}
+.banco-hdr{padding:14px 18px;border-bottom:1px solid var(--cr2);display:flex;align-items:center;gap:10px;}
+.banco-hdr-icon{font-size:18px;}
+.banco-hdr-title{font-family:'Playfair Display',serif;font-size:15px;color:var(--vo);}
+.banco-body{padding:16px;}
+.hook-item{background:var(--cr);border-radius:10px;padding:12px 14px;margin-bottom:8px;border-left:3px solid var(--vc);position:relative;cursor:pointer;transition:all 0.15s;}
+.hook-item:hover{background:var(--cr2);}
+.hook-item:last-child{margin-bottom:0;}
+.hook-text{font-size:13px;color:var(--text);line-height:1.5;font-style:italic;padding-right:40px;}
+.hook-service{font-size:10px;font-weight:600;color:var(--vm);margin-top:5px;}
+.hook-copy{position:absolute;top:10px;right:10px;background:none;border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:10px;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.hook-copy:hover{border-color:var(--vo);color:var(--vo);}
+.hook-copy.copied{background:var(--vc);border-color:var(--vc);color:var(--vo);}
+.tag-item{display:inline-flex;align-items:center;gap:4px;background:var(--cr);border-radius:8px;padding:5px 10px;margin:3px;font-size:12px;cursor:pointer;border:1px solid var(--border);transition:all 0.15s;}
+.tag-item:hover{border-color:var(--vm);background:rgba(184,212,106,0.1);}
+.tag-item.copied{background:var(--vc);border-color:var(--vc);color:var(--vo);}
+.dm-template{background:var(--cr);border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid var(--border);}
+.dm-template:last-child{margin-bottom:0;}
+.dm-title{font-size:12px;font-weight:700;color:var(--vo);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;}
+.dm-body{font-size:12px;color:var(--text);line-height:1.6;white-space:pre-wrap;}
+.dm-copy{background:none;border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:10px;color:var(--muted);cursor:pointer;transition:all 0.15s;flex-shrink:0;}
+.dm-copy:hover{border-color:var(--vo);color:var(--vo);}
+.dm-copy.copied{background:var(--vc);border-color:var(--vc);color:var(--vo);}
+.banco-full{grid-column:1 / -1;}
+
+/* ── KPIs ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.kpi-card{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:20px;text-align:center;box-shadow:0 2px 10px rgba(28,58,16,0.06);}
+.kpi-icon{font-size:28px;margin-bottom:8px;}
+.kpi-num{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--vo);margin-bottom:4px;}
+.kpi-label{font-size:12px;color:var(--muted);margin-bottom:12px;}
+.kpi-input{width:80px;background:var(--cr);border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;font-family:'Playfair Display',serif;font-size:18px;font-weight:700;text-align:center;color:var(--vo);outline:none;}
+.kpi-input:focus{border-color:var(--vm);}
+.kpi-target{font-size:11px;color:var(--muted);margin-top:6px;}
+.kpi-bar-wrap{height:6px;background:var(--cr2);border-radius:3px;margin-top:8px;overflow:hidden;}
+.kpi-bar{height:100%;border-radius:3px;background:var(--vc);transition:width 0.5s;}
+
+.week-selector{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.week-label{font-family:'Playfair Display',serif;font-size:15px;color:var(--vo);}
+.trend-section{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:20px;box-shadow:0 2px 10px rgba(28,58,16,0.06);margin-bottom:20px;}
+.trend-title{font-size:13px;font-weight:600;color:var(--vo);margin-bottom:14px;}
+.chart-bars{display:flex;gap:8px;align-items:flex-end;height:80px;margin-top:8px;}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;background:var(--vc);transition:height 0.4s;min-height:4px;}
+.chart-bar-label{font-size:9px;color:var(--muted);}
+.kpi-notes-section{background:var(--white);border-radius:14px;border:1px solid var(--border);padding:20px;}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:18px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.modal-hdr{padding:20px 24px 16px;border-bottom:1px solid var(--cr2);display:flex;align-items:center;gap:12px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--vo);flex:1;}
+.modal-close{background:none;border:none;font-size:20px;color:var(--muted);cursor:pointer;padding:4px;border-radius:6px;}
+.modal-body{padding:20px 24px;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--cr2);display:flex;gap:10px;justify-content:flex-end;}
+
+/* ── MISC ── */
+.divider{height:1px;background:var(--border);margin:18px 0;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--vo);color:white;padding:12px 20px;border-radius:10px;font-size:13px;z-index:2000;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+.toast.show{opacity:1;}
+
+@media(max-width:900px){
+  .pipeline{grid-template-columns:1fr 1fr;}
+  .cal-grid{grid-template-columns:repeat(4,1fr);}
+  .creator-grid{grid-template-columns:1fr;}
+  .banco-grid{grid-template-columns:1fr;}
+  .kpi-grid{grid-template-columns:1fr;}
+  .page{padding:16px;}
+  .tabs{padding:0 12px;}
+  .hdr{padding:16px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div>
+    <div class="hdr-logo">Simoné</div>
+    <div class="hdr-sub">Planeador de Contenidos · Instagram</div>
+  </div>
+  <span class="hdr-badge">Desarrollo 4</span>
+  <div class="save-pill">
+    <div class="sdot"></div>
+    <span id="saveTxt">Auto-guardando</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('calendario',this)">📅 Calendario</button>
+  <button class="tab" onclick="switchTab('crear',this)">✍️ Crear Post</button>
+  <button class="tab" onclick="switchTab('pipeline',this)">🗂️ Pipeline</button>
+  <button class="tab" onclick="switchTab('banco',this)">📚 Banco</button>
+  <button class="tab" onclick="switchTab('kpis',this)">📊 KPIs B2B</button>
+</div>
+
+<!-- ═══ TAB: CALENDARIO ═══ -->
+<div class="tab-content active" id="tab-calendario">
+<div class="page">
+  <div class="cal-nav">
+    <button class="btn btn-outline btn-sm" onclick="changeWeek(-1)">← Semana anterior</button>
+    <div class="cal-week-label" id="weekLabel"></div>
+    <button class="btn btn-outline btn-sm" onclick="changeWeek(1)">Semana siguiente →</button>
+    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+      <span style="font-size:11px;color:var(--muted)">🟢 Martes — El Método</span>
+      <span style="font-size:11px;color:var(--muted)">🟡 Jueves — Lo Que Hacemos</span>
+      <span style="font-size:11px;color:var(--muted)">🟤 Sábado — La Gente Pregunta</span>
+    </div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+</div>
+</div>
+
+<!-- ═══ TAB: CREAR ═══ -->
+<div class="tab-content" id="tab-crear">
+<div class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+    <div class="section-hdr" style="margin-bottom:0;flex:1"><h2>✍️ Crear / Editar Post</h2><p>Completa los campos y el post se guarda automáticamente en el Pipeline</p></div>
+    <button class="btn btn-outline btn-sm" onclick="clearForm()">🗑️ Limpiar</button>
+    <button class="btn btn-primary" onclick="savePost()">💾 Guardar post</button>
+  </div>
+  <div class="creator-grid">
+    <div class="creator-form">
+      <!-- Row 1 -->
+      <div class="form-grid-3">
+        <div class="field">
+          <label>Sección</label>
+          <select id="f-section" onchange="updatePreview()">
+            <option value="metodo">🌿 El Método (El Borde Visible™)</option>
+            <option value="hacemos">🌳 Lo Que Hacemos (Showcase)</option>
+            <option value="gente">🌱 La Gente Siempre Pregunta</option>
+            <option value="micelio">🍄 Comunidad Micelio</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Formato</label>
+          <select id="f-format" onchange="updatePreview()">
+            <option value="carrusel">🗂️ Carrusel (5-7 slides)</option>
+            <option value="reel">🎬 Reel (15-30 seg)</option>
+            <option value="post">📷 Post único</option>
+            <option value="historia">📱 Historia</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Buyer Persona</label>
+          <select id="f-persona">
+            <option value="claudia">👩‍💼 Claudia (RRHH)</option>
+            <option value="sergio">👨‍💻 Sergio (Mercadeo)</option>
+            <option value="comunidad">🌿 Comunidad Micelio</option>
+            <option value="todos">✨ Todos</option>
+          </select>
+        </div>
+      </div>
+      <!-- Row 2 -->
+      <div class="form-grid-2">
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="f-date">
+        </div>
+        <div class="field">
+          <label>Hora de publicación</label>
+          <select id="f-time">
+            <option value="07:30">🌅 7:30 AM — Micro-dosis de claridad</option>
+            <option value="10:00">☀️ 10:00 AM — Horario corporativo</option>
+            <option value="12:30">🍽️ 12:30 PM — Pausa de almuerzo</option>
+            <option value="17:30">🌆 5:30 PM — Cierre de jornada</option>
+            <option value="18:30">🌇 6:30 PM — Reflexión de liderazgo</option>
+            <option value="10:30">🌞 10:30 AM — Sábado mañana</option>
+          </select>
+        </div>
+      </div>
+      <!-- Hook -->
+      <div class="field" style="margin-bottom:14px">
+        <label>Hook — Los primeros 3 segundos / Título</label>
+        <textarea id="f-hook" rows="2" placeholder="¿Cuál es la pregunta ejecutiva que detiene el scroll?" oninput="updatePreview();countChars('f-hook','hook-count',150)"></textarea>
+        <div class="char-count" id="hook-count">0 / 150</div>
+      </div>
+      <!-- Body -->
+      <div class="field" style="margin-bottom:14px">
+        <label>Cuerpo del contenido</label>
+        <textarea id="f-body" rows="5" placeholder="Desarrolla el argumento. Para carruseles: separa cada slide con una línea en blanco. Para Reels: describe la secuencia visual y el VO..." oninput="updatePreview();countChars('f-body','body-count',2200)"></textarea>
+        <div class="char-count" id="body-count">0 / 2200</div>
+      </div>
+      <!-- CTA -->
+      <div class="field" style="margin-bottom:14px">
+        <label>CTA — Llamado a la acción</label>
+        <select id="f-cta-preset" onchange="applyCTAPreset()">
+          <option value="">— Elegir CTA predefinido —</option>
+          <option value="Comenta 'MÉTODO' y te cuento cómo aplicarlo en tu empresa.">Comenta "MÉTODO" para aplicarlo</option>
+          <option value="Escribe 'CLARIDAD' al DM. Nathalia tiene 3 espacios este mes para un Diagnóstico de 15 min.">Diagnóstico 15 min (DM)</option>
+          <option value="Link en bio para conocer el programa Micelio →">Link en bio — Micelio</option>
+          <option value="Guarda este post. Es el tipo de contenido que tu equipo de RRHH necesita ver.">Guarda este post</option>
+          <option value="¿Cuándo es el próximo taller? Escríbenos al DM.">Próximo taller → DM</option>
+        </select>
+        <input type="text" id="f-cta" placeholder="O escribe un CTA personalizado..." style="margin-top:6px;" oninput="updatePreview()">
+      </div>
+      <!-- Hashtags -->
+      <div class="field" style="margin-bottom:14px">
+        <label>Hashtags</label>
+        <textarea id="f-hashtags" rows="2" placeholder="#ElBordeVisible #CulturaOrganizacional #CapitalHumano..." oninput="updatePreview()"></textarea>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px" id="hashtagBank"></div>
+      </div>
+      <!-- Visual notes -->
+      <div class="field" style="margin-bottom:14px">
+        <label>Notas Visuales / Instrucciones de producción</label>
+        <textarea id="f-visual" rows="2" placeholder="Ej: Fondo verde oliva, tipografía ocre, manos trabajando con materiales naturales. Transiciones limpias..."></textarea>
+      </div>
+      <!-- Status -->
+      <div class="field">
+        <label>Estado inicial</label>
+        <select id="f-status">
+          <option value="idea">💡 Idea</option>
+          <option value="produccion">🔧 En producción</option>
+          <option value="listo">✅ Listo para publicar</option>
+          <option value="programado">📅 Programado</option>
+        </select>
+      </div>
+      <input type="hidden" id="f-id" value="">
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="creator-preview">
+      <div class="preview-card">
+        <div class="preview-hdr">
+          <span style="font-size:20px">📱</span>
+          <div class="preview-hdr-title">Preview del post</div>
+          <div id="prev-badges" style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap"></div>
+        </div>
+        <div class="preview-body">
+          <div class="preview-section-strip" id="prev-strip" style="background:var(--s-metodo)"></div>
+          <div class="preview-hook" id="prev-hook">Tu hook aparecerá aquí...</div>
+          <div class="preview-body-text" id="prev-body" style="color:var(--muted);font-size:11px;font-style:italic">El cuerpo del post aparecerá aquí...</div>
+          <div class="preview-cta" id="prev-cta"></div>
+          <div class="preview-tags" id="prev-tags"></div>
+          <div class="preview-meta" id="prev-meta"></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;background:var(--white);border-radius:12px;border:1px solid var(--border);padding:14px;">
+        <div style="font-size:11px;font-weight:600;color:var(--vo);margin-bottom:8px;">📡 Programar en Metricool</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">Cuando el post esté listo, ábrelo en Metricool y programa en el horario estratégico.</div>
+        <a href="https://metricool.com" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;justify-content:center">Abrir Metricool →</a>
+        <button class="btn btn-outline btn-sm" style="width:100%;margin-top:6px;justify-content:center" onclick="copiarPostListo()">📋 Copiar post completo</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ TAB: PIPELINE ═══ -->
+<div class="tab-content" id="tab-pipeline">
+<div class="page">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+    <div class="section-hdr" style="margin-bottom:0;flex:1"><h2>🗂️ Pipeline de Contenidos</h2><p>Estado de cada pieza de contenido. Haz clic en las flechas para avanzar.</p></div>
+    <button class="btn btn-primary" onclick="switchTab('crear',document.querySelectorAll('.tab')[1]);scrollTo(0,0)">+ Crear post</button>
+  </div>
+  <div class="pipeline" id="pipelineBoard"></div>
+</div>
+</div>
+
+<!-- ═══ TAB: BANCO ═══ -->
+<div class="tab-content" id="tab-banco">
+<div class="page">
+  <div class="section-hdr"><h2>📚 Banco de Recursos</h2><p>Hooks, hashtags y plantillas DM pre-cargados con la estrategia del documento. Haz clic para copiar.</p></div>
+  <div class="banco-grid">
+
+    <div class="banco-section">
+      <div class="banco-hdr"><div class="banco-hdr-icon">🎣</div><div class="banco-hdr-title">Hooks para Reels y Posts</div></div>
+      <div class="banco-body" id="hooksList"></div>
+    </div>
+
+    <div class="banco-section">
+      <div class="banco-hdr"><div class="banco-hdr-icon">#</div><div class="banco-hdr-title">Banco de Hashtags</div></div>
+      <div class="banco-body">
+        <div style="font-size:11px;font-weight:600;color:var(--vm);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.3px">Haz clic para copiar un hashtag</div>
+        <div id="hashtagBancoList"></div>
+        <div class="divider"></div>
+        <div style="font-size:11px;font-weight:600;color:var(--vm);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.3px">Copiar set completo</div>
+        <button class="btn btn-outline btn-sm" onclick="copiarTodosHashtags()">📋 Copiar todos los hashtags</button>
+      </div>
+    </div>
+
+    <div class="banco-section banco-full">
+      <div class="banco-hdr"><div class="banco-hdr-icon">💬</div><div class="banco-hdr-title">Protocolo DM — "La Puerta al Borde"</div></div>
+      <div class="banco-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="dmTemplatesList"></div>
+      </div>
+    </div>
+
+    <div class="banco-section">
+      <div class="banco-hdr"><div class="banco-hdr-icon">❓</div><div class="banco-hdr-title">Preguntas de Engagement</div></div>
+      <div class="banco-body" id="engagementQuestions"></div>
+    </div>
+
+    <div class="banco-section">
+      <div class="banco-hdr"><div class="banco-hdr-icon">📅</div><div class="banco-hdr-title">Calendaro Estratégico Base</div></div>
+      <div class="banco-body">
+        <div style="font-size:12px;color:var(--text);line-height:1.8">
+          <div style="padding:8px 0;border-bottom:1px solid var(--cr2)"><strong style="color:var(--vo)">Martes 10:00 AM</strong><br><span style="color:var(--muted)">El Método (El Borde Visible™) · Carrusel técnico · Alta tracción B2B</span></div>
+          <div style="padding:8px 0;border-bottom:1px solid var(--cr2)"><strong style="color:var(--oro)">Jueves 5:30 PM</strong><br><span style="color:var(--muted)">Lo Que Hacemos (Showcase) · Reel cinematográfico · Potencial viral</span></div>
+          <div style="padding:8px 0;border-bottom:1px solid var(--cr2)"><strong style="color:var(--vm)">Sábado 10:30 AM</strong><br><span style="color:var(--muted)">La Gente Siempre Pregunta · Talking Head · Conversión directa</span></div>
+          <div style="padding:8px 0"><strong style="color:var(--vc)">Miércoles (propuesto)</strong><br><span style="color:var(--muted)">Comunidad Micelio · Proceso + comunidad · Público B2C</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ═══ TAB: KPIs ═══ -->
+<div class="tab-content" id="tab-kpis">
+<div class="page">
+  <div class="week-selector">
+    <button class="btn btn-outline btn-sm" onclick="changeKpiWeek(-1)">←</button>
+    <div class="week-label" id="kpiWeekLabel"></div>
+    <button class="btn btn-outline btn-sm" onclick="changeKpiWeek(1)">→</button>
+    <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="saveKpis()">💾 Guardar semana</button>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon">🔖</div>
+      <div class="kpi-label">Tasa de Guardados</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Indica que el contenido es "material de consulta" para gerentes</div>
+      <input class="kpi-input" type="number" id="kpi-guardados" placeholder="0" min="0" oninput="updateKpiBar('guardados')">
+      <div class="kpi-target">Meta: <strong id="kpi-guardados-target">—</strong> guardados/semana</div>
+      <input type="number" placeholder="Establece meta" style="margin-top:6px;background:var(--cr);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11px;width:100%;text-align:center;outline:none;" id="kpi-guardados-meta" oninput="saveKpis()">
+      <div class="kpi-bar-wrap"><div class="kpi-bar" id="kpi-bar-guardados" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">💬</div>
+      <div class="kpi-label">DMs Inbound</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Consultas sobre metodología o disponibilidad recibidas por DM</div>
+      <input class="kpi-input" type="number" id="kpi-dms" placeholder="0" min="0" oninput="updateKpiBar('dms')">
+      <div class="kpi-target">Meta: <strong id="kpi-dms-target">—</strong> DMs/semana</div>
+      <input type="number" placeholder="Establece meta" style="margin-top:6px;background:var(--cr);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11px;width:100%;text-align:center;outline:none;" id="kpi-dms-meta" oninput="saveKpis()">
+      <div class="kpi-bar-wrap"><div class="kpi-bar" id="kpi-bar-dms" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🔗</div>
+      <div class="kpi-label">CTR Bio → Landing</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Clicks al link de la bio (% de personas que van de Instagram a tu portafolio/landing)</div>
+      <input class="kpi-input" type="number" id="kpi-ctr" placeholder="0" min="0" max="100" oninput="updateKpiBar('ctr')">
+      <div class="kpi-target">Meta: <strong id="kpi-ctr-target">—</strong>% CTR/semana</div>
+      <input type="number" placeholder="Establece meta" style="margin-top:6px;background:var(--cr);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11px;width:100%;text-align:center;outline:none;" id="kpi-ctr-meta" oninput="saveKpis()">
+      <div class="kpi-bar-wrap"><div class="kpi-bar" id="kpi-bar-ctr" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="trend-section">
+    <div class="trend-title">📈 Tendencia — últimas 6 semanas · Guardados</div>
+    <div class="chart-bars" id="trendChart"></div>
+  </div>
+
+  <div class="kpi-notes-section">
+    <div style="font-size:13px;font-weight:600;color:var(--vo);margin-bottom:10px">📝 Notas de la semana</div>
+    <div class="field" style="margin-bottom:12px">
+      <label>¿Qué funcionó bien?</label>
+      <textarea id="kpi-notas-bien" rows="2" placeholder="Qué tipo de contenido tuvo más guardados, DMs o clicks..." oninput="saveKpis()"></textarea>
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label>¿Qué ajustar la próxima semana?</label>
+      <textarea id="kpi-notas-ajuste" rows="2" placeholder="Horarios, formatos, hooks que no funcionaron..." oninput="saveKpis()"></textarea>
+    </div>
+    <div class="field">
+      <label>Diagnósticos de 15 min agendados desde Instagram</label>
+      <input type="number" id="kpi-diagnosticos" placeholder="0" min="0" oninput="saveKpis()" style="width:100px">
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ─── MODAL ─── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modalContent">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modalTitle">Post</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const LS_KEY = 'simone_contenidos_v2';
+let state = {
+  posts: [],
+  kpis: {},
+  currentWeekOffset: 0,
+  kpiWeekOffset: 0
+};
+let saveTimer;
+
+// ──────────────────────────────────
+// DATA
+// ──────────────────────────────────
+const SECTIONS = {
+  metodo: { name:'El Método (El Borde Visible™)', color:'#1c3a10', icon:'🌿', day:'Martes', time:'10:00' },
+  hacemos: { name:'Lo Que Hacemos', color:'#2d5a1b', icon:'🌳', day:'Jueves', time:'17:30' },
+  gente: { name:'La Gente Siempre Pregunta', color:'#c9a84c', icon:'🌱', day:'Sábado', time:'10:30' },
+  micelio: { name:'Comunidad Micelio', color:'#4a7c2f', icon:'🍄', day:'Miércoles', time:'07:30' }
+};
+const STATUS_LABELS = { idea:'💡 Idea', produccion:'🔧 En producción', listo:'✅ Listo', programado:'📅 Programado', publicado:'🚀 Publicado' };
+const STATUS_ORDER = ['idea','produccion','listo','programado','publicado'];
+
+const HOOKS = [
+  { text: '"El agotamiento de tu equipo no se cura con un día libre, se cura con una cultura que no drene su energía."', service: 'Consultoría en Burnout' },
+  { text: '"En la cima se toman decisiones solo. Yo te acompaño a ver el borde que hoy no estás notando."', service: 'Mentorías Individuales' },
+  { text: '"¿Y si la solución a tu problema de eficiencia energética no está en los números, sino en la conexión sensorial de tu equipo con el recurso?"', service: 'Land Art / Ambiental' },
+  { text: '"Por qué el 70% de tus capacitaciones se olvidan en 24 horas (y cómo la Neuroestética lo soluciona)."', service: 'El Método — Carrusel' },
+  { text: '"¿Cuál es el costo real de que un líder talentoso renuncie por burnout en tu empresa?"', service: 'Pregunta de Engagement B2B' },
+  { text: '"¿Tu equipo está en piloto automático o realmente está co-creando?"', service: 'Pregunta de Engagement B2B' },
+  { text: '"¿Qué porcentaje de lo aprendido en el último taller de tu empresa se aplicó el lunes siguiente?"', service: 'Pregunta de Engagement B2B' },
+  { text: '"El conocimiento que no se siente, se olvida."', service: 'El Método — Manifiesto' },
+  { text: '"No es arte por estética, es arte por estrategia."', service: 'Posicionamiento diferencial' },
+  { text: '"Después de 13 años, entendí que para que una organización cambie, primero debe aprender a verse."', service: 'La Gente Siempre Pregunta' }
+];
+
+const HASHTAGS = [
+  '#ElBordeVisible','#CulturaOrganizacional','#CapitalHumano','#FormaciónB2B',
+  '#Simoné13Años','#WabiSabi','#Burnout','#LandArt','#TransformaciónCultural',
+  '#BienestarCorporativo','#LiderazgoConsciente','#RRHH','#PensamientoVisible',
+  '#NeurocienciaAplicada','#ExperienciaEmpresarial','#Micelio','#CultivaCambio',
+  '#HongosyNegocios','#EcologíaEmocional','#ArteYEmpresa'
+];
+
+const DM_TEMPLATES = [
+  {
+    title: '1 · Saludo inicial — Nuevo seguidor',
+    body: `Hola [Nombre] ✨ Qué gusto que te hayas sumado a esta comunidad.
+
+En Simoné creemos que el arte y la naturaleza son los puentes para visibilizar lo esencial en las organizaciones.
+
+Me encantaría saber: ¿Llegaste a nosotros por curiosidad personal o estás buscando nuevas formas de transformar la cultura en tu equipo? 🌿`
+  },
+  {
+    title: '2 · Respuesta a consulta de servicio',
+    body: `Hola [Nombre], gracias por el interés 🌿
+
+Para nosotros, cada intervención es un proceso vivo, por eso no tenemos 'paquetes estándar'.
+
+Antes de enviarte una propuesta, nos gusta entender qué es lo que hoy no estás logrando ver en tu equipo o en tu marca. ¿Te parece si agendamos una breve llamada de 15 minutos para identificar ese 'borde' y ver cuál de nuestras rutas (Consultoría, Formación o Experiencia) es la ideal para ti?`
+  },
+  {
+    title: '3 · Kit de bienvenida digital (lead magnet)',
+    body: `Hola [Nombre] 🌱
+
+Mientras agendamos, te comparto nuestro portafolio de Experiencias Transformadoras donde verás cómo aplicamos el Land Art y el Pensamiento Visible en entornos corporativos de alto desempeño: [Link a Canva / El Origen]
+
+También te dejo una pregunta de nuestra metodología: ¿Qué parte del talento de tu equipo se está quedando oculto por el piloto automático?
+
+Un abrazo,
+Nathalia Velasco`
+  },
+  {
+    title: '4 · Seguimiento post-interacción (3 días)',
+    body: `Hola [Nombre] 🌿
+
+Me quedé pensando en lo que hablamos. Recordé este post que publicamos sobre [Tema: ej. Burnout] y creí que te daría una perspectiva interesante para lo que estás viviendo en tu empresa.
+
+¡Espero que tengas un viaje liviano hoy! 🌿
+
+Un abrazo,
+Nathalia Velasco`
+  }
+];
+
+const ENGAGEMENT_Q = [
+  '"¿Cuál es el costo real de que un líder talentoso renuncie por burnout en tu empresa?"',
+  '"¿Tu equipo está en piloto automático o realmente está co-creando?"',
+  '"¿Qué porcentaje de lo aprendido en el último taller de tu empresa se aplicó el lunes siguiente?"',
+  '"¿Qué parte del talento de tu equipo se está quedando oculto por el piloto automático?"',
+  '"Si tu empresa tuviera que definir su cultura en una sola imagen, ¿cuál sería?"',
+  '"¿Cuándo fue la última vez que tu equipo hizo algo por primera vez juntos?"'
+];
+
+// ──────────────────────────────────
+// STORAGE
+// ──────────────────────────────────
+function loadState() {
+  const s = localStorage.getItem(LS_KEY);
+  if (s) { try { state = { ...state, ...JSON.parse(s) }; } catch(e) {} }
+}
+function saveState() {
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  const el = document.getElementById('saveTxt');
+  if (el) el.textContent = 'Guardado · ' + new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+}
+function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 800); }
+
+// ──────────────────────────────────
+// TABS
+// ──────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name==='pipeline') renderPipeline();
+  if (name==='calendario') renderCalendar();
+  if (name==='kpis') renderKpis();
+}
+
+// ──────────────────────────────────
+// CALENDAR
+// ──────────────────────────────────
+const DAYS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const STRATEGIC_DAYS = {2:'metodo', 4:'hacemos', 6:'gente'}; // Tue=2, Thu=4, Sat=6
+
+function getWeekStart(offset) {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day===0 ? -6 : 1);
+  d.setDate(diff + (offset * 7));
+  d.setHours(0,0,0,0);
+  return d;
+}
+
+function renderCalendar() {
+  const ws = getWeekStart(state.currentWeekOffset);
+  const we = new Date(ws); we.setDate(we.getDate()+6);
+  const fmt = d => d.toLocaleDateString('es',{day:'numeric',month:'short'});
+  document.getElementById('weekLabel').textContent = fmt(ws) + ' – ' + fmt(we);
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const today = new Date(); today.setHours(0,0,0,0);
+  for (let i=0; i<7; i++) {
+    const d = new Date(ws); d.setDate(ws.getDate()+i);
+    const dayOfWeek = d.getDay();
+    const dateStr = d.toISOString().split('T')[0];
+    const isToday = d.getTime()===today.getTime();
+    const strSec = STRATEGIC_DAYS[dayOfWeek];
+    const dayPosts = state.posts.filter(p=>p.date===dateStr);
+    const col = document.createElement('div');
+    col.className = 'cal-day' + (strSec ? ' strategic' : '') + (isToday ? ' today' : '');
+    const numHtml = isToday ? `<div class="cal-day-num">${d.getDate()}</div>` : `<span class="cal-day-num">${d.getDate()}</span>`;
+    col.innerHTML = `<div class="cal-day-hdr">
+      <span class="cal-day-name">${DAYS[dayOfWeek]}</span>
+      ${numHtml}
+      ${strSec ? `<span class="strategic-hint">${SECTIONS[strSec].icon}</span>` : ''}
+    </div>
+    <div class="cal-day-body" id="cdb-${dateStr}"></div>`;
+    grid.appendChild(col);
+    const body = col.querySelector('.cal-day-body');
+    dayPosts.forEach(p => {
+      const sec = SECTIONS[p.section] || SECTIONS.metodo;
+      const card = document.createElement('div');
+      card.className = 'cal-card';
+      card.style.borderLeftColor = sec.color;
+      card.innerHTML = `<div class="cal-card-title">${p.hook || '(sin hook)'}</div><div class="cal-card-meta">${sec.icon} ${p.time||''} · ${p.format||''}</div>`;
+      card.onclick = () => openPostModal(p.id);
+      body.appendChild(card);
+    });
+    const addBtn = document.createElement('button');
+    addBtn.className = 'cal-add-btn';
+    addBtn.innerHTML = '+ Crear';
+    addBtn.onclick = () => { openCreator(dateStr); };
+    body.appendChild(addBtn);
+  }
+}
+
+function changeWeek(dir) { state.currentWeekOffset += dir; renderCalendar(); }
+function openCreator(dateStr) {
+  switchTab('crear', document.querySelectorAll('.tab')[1]);
+  document.getElementById('f-date').value = dateStr;
+  document.getElementById('f-id').value = '';
+  window.scrollTo(0,0);
+}
+
+// ──────────────────────────────────
+// CREATOR
+// ──────────────────────────────────
+function initHashtagBank() {
+  const wrap = document.getElementById('hashtagBank');
+  if (!wrap) return;
+  HASHTAGS.slice(0,8).forEach(tag => {
+    const btn = document.createElement('button');
+    btn.textContent = tag;
+    btn.style.cssText = 'background:var(--cr2);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;color:var(--vm);';
+    btn.onclick = () => {
+      const f = document.getElementById('f-hashtags');
+      f.value = (f.value + ' ' + tag).trim();
+      updatePreview();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function applyCTAPreset() {
+  const sel = document.getElementById('f-cta-preset');
+  if (sel.value) { document.getElementById('f-cta').value = sel.value; updatePreview(); }
+}
+
+function countChars(fieldId, countId, max) {
+  const val = document.getElementById(fieldId).value.length;
+  document.getElementById(countId).textContent = val + ' / ' + max;
+  document.getElementById(countId).style.color = val > max ? '#c0392b' : 'var(--muted)';
+}
+
+function updatePreview() {
+  const sec = document.getElementById('f-section').value;
+  const fmt = document.getElementById('f-format').value;
+  const hook = document.getElementById('f-hook').value;
+  const body = document.getElementById('f-body').value;
+  const cta = document.getElementById('f-cta').value;
+  const tags = document.getElementById('f-hashtags').value;
+  const secData = SECTIONS[sec] || SECTIONS.metodo;
+  document.getElementById('prev-strip').style.background = secData.color;
+  document.getElementById('prev-hook').textContent = hook || 'Tu hook aparecerá aquí...';
+  document.getElementById('prev-hook').style.color = hook ? 'var(--text)' : 'var(--border)';
+  document.getElementById('prev-body').textContent = body || 'El cuerpo del post aparecerá aquí...';
+  document.getElementById('prev-cta').textContent = cta ? '→ ' + cta : '';
+  document.getElementById('prev-tags').textContent = tags;
+  const badges = document.getElementById('prev-badges');
+  badges.innerHTML = `<span class="sec-badge sec-${sec}">${secData.icon} ${sec}</span><span class="fmt-badge fmt-${fmt}">${fmt}</span>`;
+  const date = document.getElementById('f-date').value;
+  const time = document.getElementById('f-time').value;
+  const meta = document.getElementById('prev-meta');
+  meta.innerHTML = '';
+  if (date) { const s = document.createElement('span'); s.className='fmt-badge'; s.style.background='var(--cr)'; s.style.color='var(--muted)'; s.textContent='📅 '+date; meta.appendChild(s); }
+  if (time) { const s = document.createElement('span'); s.className='fmt-badge'; s.style.background='var(--cr)'; s.style.color='var(--muted)'; s.textContent='🕐 '+time; meta.appendChild(s); }
+}
+
+function clearForm() {
+  ['f-section','f-format','f-persona','f-time','f-status','f-cta-preset'].forEach(id => { const el = document.getElementById(id); if(el) el.selectedIndex=0; });
+  ['f-hook','f-body','f-cta','f-hashtags','f-visual','f-date'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('f-id').value = '';
+  updatePreview();
+}
+
+function savePost() {
+  const id = document.getElementById('f-id').value || Date.now().toString();
+  const post = {
+    id,
+    section: document.getElementById('f-section').value,
+    format: document.getElementById('f-format').value,
+    persona: document.getElementById('f-persona').value,
+    date: document.getElementById('f-date').value,
+    time: document.getElementById('f-time').value,
+    hook: document.getElementById('f-hook').value,
+    body: document.getElementById('f-body').value,
+    cta: document.getElementById('f-cta').value,
+    hashtags: document.getElementById('f-hashtags').value,
+    visualNotes: document.getElementById('f-visual').value,
+    status: document.getElementById('f-status').value,
+    createdAt: Date.now()
+  };
+  const idx = state.posts.findIndex(p=>p.id===id);
+  if (idx>=0) state.posts[idx]=post; else state.posts.push(post);
+  saveState();
+  showToast('✅ Post guardado en el Pipeline');
+  clearForm();
+  renderCalendar();
+}
+
+function copiarPostListo() {
+  const hook = document.getElementById('f-hook').value;
+  const body = document.getElementById('f-body').value;
+  const cta = document.getElementById('f-cta').value;
+  const tags = document.getElementById('f-hashtags').value;
+  const text = [hook, '', body, '', cta, '', tags].filter(x=>x).join('\n');
+  navigator.clipboard.writeText(text).then(()=>showToast('📋 Post copiado al portapapeles'));
+}
+
+// ──────────────────────────────────
+// PIPELINE
+// ──────────────────────────────────
+function renderPipeline() {
+  const board = document.getElementById('pipelineBoard');
+  board.innerHTML = '';
+  STATUS_ORDER.forEach(status => {
+    const posts = state.posts.filter(p=>p.status===status);
+    const col = document.createElement('div');
+    col.className = 'pipeline-col';
+    const countEl = `<div class="pipeline-count">${posts.length}</div>`;
+    col.innerHTML = `<div class="pipeline-col-hdr"><span class="pipeline-col-title">${STATUS_LABELS[status]}</span>${countEl}</div><div class="pipeline-body" id="pc-${status}"></div>`;
+    board.appendChild(col);
+    const body = col.querySelector('.pipeline-body');
+    if (!posts.length) { body.innerHTML = `<div class="empty-col">Sin posts</div>`; return; }
+    posts.forEach(p => {
+      const sec = SECTIONS[p.section] || SECTIONS.metodo;
+      const card = document.createElement('div');
+      card.className = 'pipeline-card';
+      card.style.borderLeftColor = sec.color;
+      const statusIdx = STATUS_ORDER.indexOf(status);
+      card.innerHTML = `<div class="pc-title">${p.hook || '(sin hook)'}</div>
+        <div class="pc-meta">${sec.icon} ${sec.name} · ${p.format||''} · ${p.date||'sin fecha'}</div>
+        <div class="pc-actions">
+          ${statusIdx>0?`<button class="pc-btn" onclick="movePost('${p.id}',-1)">← Atrás</button>`:''}
+          <button class="pc-btn" onclick="openPostModal('${p.id}')">Ver</button>
+          ${statusIdx<STATUS_ORDER.length-1?`<button class="pc-btn" onclick="movePost('${p.id}',1)" style="color:var(--vm);border-color:var(--vc)">Avanzar →</button>`:''}
+        </div>`;
+      body.appendChild(card);
+    });
+  });
+}
+
+function movePost(id, dir) {
+  const p = state.posts.find(x=>x.id===id);
+  if (!p) return;
+  const idx = STATUS_ORDER.indexOf(p.status);
+  const newIdx = idx + dir;
+  if (newIdx<0||newIdx>=STATUS_ORDER.length) return;
+  p.status = STATUS_ORDER[newIdx];
+  saveState();
+  renderPipeline();
+  renderCalendar();
+}
+
+function openPostModal(id) {
+  const p = state.posts.find(x=>x.id===id);
+  if (!p) return;
+  const sec = SECTIONS[p.section] || SECTIONS.metodo;
+  document.getElementById('modalTitle').textContent = sec.icon + ' ' + (p.hook||'Post');
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <span class="sec-badge sec-${p.section}">${sec.icon} ${sec.name}</span>
+      <span class="fmt-badge fmt-${p.format}">${p.format}</span>
+      <span class="fmt-badge" style="background:var(--cr)">${STATUS_LABELS[p.status]}</span>
+      ${p.date?`<span class="fmt-badge" style="background:var(--cr)">📅 ${p.date} ${p.time||''}</span>`:''}
+    </div>
+    ${p.hook?`<div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--vo);margin-bottom:12px;font-weight:600">${p.hook}</div>`:''}
+    ${p.body?`<div style="font-size:13px;color:var(--text);line-height:1.6;white-space:pre-wrap;margin-bottom:12px;padding:12px;background:var(--cr);border-radius:8px">${p.body}</div>`:''}
+    ${p.cta?`<div style="font-size:13px;font-weight:600;color:var(--vm);margin-bottom:10px">→ ${p.cta}</div>`:''}
+    ${p.hashtags?`<div style="font-size:11px;color:var(--vm);opacity:0.8;margin-bottom:10px">${p.hashtags}</div>`:''}
+    ${p.visualNotes?`<div style="font-size:12px;color:var(--muted);border-top:1px solid var(--cr2);padding-top:10px;margin-top:10px"><strong>Notas visuales:</strong> ${p.visualNotes}</div>`:''}
+  `;
+  document.getElementById('modalFooter').innerHTML = `
+    <button class="btn btn-outline btn-sm" onclick="editPost('${id}')">✏️ Editar</button>
+    <button class="btn btn-outline btn-sm" onclick="deletePost('${id}')" style="color:#c0392b;border-color:#c0392b">🗑️ Eliminar</button>
+    <button class="btn btn-primary btn-sm" onclick="copyPostText('${id}')">📋 Copiar texto</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function editPost(id) {
+  const p = state.posts.find(x=>x.id===id);
+  if (!p) return;
+  closeModal();
+  switchTab('crear', document.querySelectorAll('.tab')[1]);
+  document.getElementById('f-id').value = p.id;
+  document.getElementById('f-section').value = p.section;
+  document.getElementById('f-format').value = p.format;
+  document.getElementById('f-persona').value = p.persona||'claudia';
+  document.getElementById('f-date').value = p.date||'';
+  document.getElementById('f-time').value = p.time||'07:30';
+  document.getElementById('f-hook').value = p.hook||'';
+  document.getElementById('f-body').value = p.body||'';
+  document.getElementById('f-cta').value = p.cta||'';
+  document.getElementById('f-hashtags').value = p.hashtags||'';
+  document.getElementById('f-visual').value = p.visualNotes||'';
+  document.getElementById('f-status').value = p.status||'idea';
+  updatePreview();
+  window.scrollTo(0,0);
+}
+
+function deletePost(id) {
+  if (!confirm('¿Eliminar este post?')) return;
+  state.posts = state.posts.filter(p=>p.id!==id);
+  saveState();
+  closeModal();
+  renderPipeline();
+  renderCalendar();
+  showToast('Post eliminado');
+}
+
+function copyPostText(id) {
+  const p = state.posts.find(x=>x.id===id);
+  if (!p) return;
+  const text = [p.hook,'',p.body,'',p.cta?`→ ${p.cta}`:'',p.hashtags].filter(x=>x).join('\n');
+  navigator.clipboard.writeText(text).then(()=>showToast('📋 Copiado'));
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target===document.getElementById('modalOverlay')) closeModal(); }
+
+// ──────────────────────────────────
+// BANCO
+// ──────────────────────────────────
+function initBanco() {
+  // Hooks
+  const hooksList = document.getElementById('hooksList');
+  if (hooksList) {
+    HOOKS.forEach(h => {
+      const item = document.createElement('div');
+      item.className = 'hook-item';
+      item.innerHTML = `<div class="hook-text">${h.text}</div><div class="hook-service">${h.service}</div><button class="hook-copy" onclick="copyHook(this,'${h.text.replace(/'/g,"\\'")}')">Copiar</button>`;
+      hooksList.appendChild(item);
+    });
+  }
+  // Hashtags banco
+  const hbl = document.getElementById('hashtagBancoList');
+  if (hbl) {
+    HASHTAGS.forEach(tag => {
+      const btn = document.createElement('button');
+      btn.className = 'tag-item';
+      btn.textContent = tag;
+      btn.onclick = () => {
+        navigator.clipboard.writeText(tag).then(()=>{ btn.classList.add('copied'); setTimeout(()=>btn.classList.remove('copied'),1200); });
+      };
+      hbl.appendChild(btn);
+    });
+  }
+  // DM Templates
+  const dmList = document.getElementById('dmTemplatesList');
+  if (dmList) {
+    DM_TEMPLATES.forEach((dm,i) => {
+      const div = document.createElement('div');
+      div.className = 'dm-template';
+      div.innerHTML = `<div class="dm-title">${dm.title}<button class="dm-copy" id="dmc-${i}" onclick="copyDM(${i})">Copiar</button></div><div class="dm-body">${dm.body}</div>`;
+      dmList.appendChild(div);
+    });
+  }
+  // Engagement questions
+  const eqList = document.getElementById('engagementQuestions');
+  if (eqList) {
+    ENGAGEMENT_Q.forEach((q,i) => {
+      const item = document.createElement('div');
+      item.className = 'hook-item';
+      item.innerHTML = `<div class="hook-text">${q}</div><button class="hook-copy" onclick="copyHookRaw(this,'${q.replace(/'/g,"\\'")}')">Copiar</button>`;
+      eqList.appendChild(item);
+    });
+  }
+  // Hashtag bank in creator
+  initHashtagBank();
+}
+
+function copyHook(btn, text) {
+  navigator.clipboard.writeText(text).then(()=>{ btn.textContent='✓ Copiado'; btn.classList.add('copied'); setTimeout(()=>{ btn.textContent='Copiar'; btn.classList.remove('copied'); },1500); });
+}
+function copyHookRaw(btn, text) { copyHook(btn, text); }
+function copyDM(idx) {
+  navigator.clipboard.writeText(DM_TEMPLATES[idx].body).then(()=>{
+    const btn = document.getElementById('dmc-'+idx);
+    if(btn){btn.textContent='✓ Copiado';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('copied');},1500);}
+  });
+}
+function copiarTodosHashtags() {
+  navigator.clipboard.writeText(HASHTAGS.join(' ')).then(()=>showToast('📋 Todos los hashtags copiados'));
+}
+
+// ──────────────────────────────────
+// KPIs
+// ──────────────────────────────────
+function getKpiWeekKey(offset) {
+  const d = getWeekStart(offset);
+  return d.toISOString().split('T')[0];
+}
+
+function renderKpis() {
+  const key = getKpiWeekKey(state.kpiWeekOffset);
+  const ws = getWeekStart(state.kpiWeekOffset);
+  const we = new Date(ws); we.setDate(we.getDate()+6);
+  const fmt = d => d.toLocaleDateString('es',{day:'numeric',month:'short'});
+  document.getElementById('kpiWeekLabel').textContent = fmt(ws) + ' – ' + fmt(we);
+  const data = state.kpis[key] || {};
+  ['guardados','dms','ctr'].forEach(k => {
+    const inp = document.getElementById('kpi-'+k);
+    const meta = document.getElementById('kpi-'+k+'-meta');
+    if (inp) inp.value = data[k]||'';
+    if (meta) meta.value = data[k+'_meta']||'';
+    updateKpiBar(k);
+    const tgt = document.getElementById('kpi-'+k+'-target');
+    if(tgt) tgt.textContent = data[k+'_meta'] ? data[k+'_meta'] : '—';
+  });
+  document.getElementById('kpi-notas-bien').value = data.notas_bien||'';
+  document.getElementById('kpi-notas-ajuste').value = data.notas_ajuste||'';
+  document.getElementById('kpi-diagnosticos').value = data.diagnosticos||'';
+  renderTrend();
+}
+
+function updateKpiBar(metric) {
+  const val = parseFloat(document.getElementById('kpi-'+metric).value)||0;
+  const meta = parseFloat(document.getElementById('kpi-'+metric+'-meta').value)||100;
+  const pct = Math.min((val/meta)*100, 100);
+  document.getElementById('kpi-bar-'+metric).style.width = pct + '%';
+  const tgt = document.getElementById('kpi-'+metric+'-target');
+  if(tgt){ const mv = document.getElementById('kpi-'+metric+'-meta').value; tgt.textContent = mv||'—'; }
+}
+
+function saveKpis() {
+  const key = getKpiWeekKey(state.kpiWeekOffset);
+  state.kpis[key] = {
+    guardados: document.getElementById('kpi-guardados').value,
+    dms: document.getElementById('kpi-dms').value,
+    ctr: document.getElementById('kpi-ctr').value,
+    guardados_meta: document.getElementById('kpi-guardados-meta').value,
+    dms_meta: document.getElementById('kpi-dms-meta').value,
+    ctr_meta: document.getElementById('kpi-ctr-meta').value,
+    notas_bien: document.getElementById('kpi-notas-bien').value,
+    notas_ajuste: document.getElementById('kpi-notas-ajuste').value,
+    diagnosticos: document.getElementById('kpi-diagnosticos').value
+  };
+  saveState();
+}
+
+function changeKpiWeek(dir) { state.kpiWeekOffset += dir; renderKpis(); }
+
+function renderTrend() {
+  const chart = document.getElementById('trendChart');
+  if (!chart) return;
+  chart.innerHTML = '';
+  for (let i=-5; i<=0; i++) {
+    const key = getKpiWeekKey(i);
+    const data = state.kpis[key];
+    const val = data ? (parseInt(data.guardados)||0) : 0;
+    const maxVal = 50;
+    const h = Math.max(4, Math.round((val/maxVal)*80));
+    const ws = getWeekStart(i);
+    const lbl = ws.toLocaleDateString('es',{day:'numeric',month:'short'});
+    const wrap = document.createElement('div');
+    wrap.className = 'chart-bar-wrap';
+    wrap.innerHTML = `<div style="font-size:9px;color:var(--muted);text-align:center;margin-bottom:2px">${val||''}</div><div class="chart-bar" style="height:${h}px;background:${i===0?'var(--vo)':'var(--vc)'}"></div><div class="chart-bar-label">${lbl}</div>`;
+    chart.appendChild(wrap);
+  }
+}
+
+// ──────────────────────────────────
+// TOAST
+// ──────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ──────────────────────────────────
+// INIT
+// ──────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  initBanco();
+  renderCalendar();
+  updatePreview();
+
+  // Set default date to next Tuesday
+  const today = new Date();
+  const daysUntilTue = (2 - today.getDay() + 7) % 7 || 7;
+  const nextTue = new Date(today);
+  nextTue.setDate(today.getDate() + daysUntilTue);
+  document.getElementById('f-date').value = nextTue.toISOString().split('T')[0];
+
+  // Input listeners for auto-preview
+  ['f-hook','f-body','f-cta','f-hashtags'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', scheduleSave);
+  });
+  ['f-section','f-format','f-persona','f-time','f-status'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', scheduleSave);
+  });
+});
+</script>
+</body>
+</html>
